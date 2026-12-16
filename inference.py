@@ -1,3 +1,4 @@
+import os
 import tensorrt as trt
 import pycuda.driver as cuda
 import numpy as np
@@ -35,7 +36,7 @@ RECOVER_THRESHOLD = 30
 HUMIDITY_THRESHOLD = 70
 
 # Line Notify 權杖
-LINE_NOTIFY_TOKEN = '[REDACTED_CREDENTIAL]'
+LINE_NOTIFY_TOKEN = os.environ.get("LINE_NOTIFY_TOKEN", "").strip()
 notified_fall = False
 notified_DHT = False
 
@@ -50,6 +51,8 @@ temperature = 0
 
 # 發送 Line Notify 訊息
 def send_line_notify(message):
+    if not LINE_NOTIFY_TOKEN:
+        return None  # Optional legacy notification; inference remains available.
     url = 'https://notify-api.line.me/api/notify'
     headers = {'Authorization': f'Bearer {LINE_NOTIFY_TOKEN}'}
     data = {'message': message}
